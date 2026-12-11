@@ -1,9 +1,9 @@
-/* Display Diagnostics Toolkit v1.0.0
+/* Display Diagnostics Toolkit v1.1.0
  * Local-only browser diagnostics. No network requests, analytics, or dependencies.
  */
 (function (root) {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const safe = (fn, fallback = 'unavailable') => { try { const v = fn(); return v == null ? fallback : v; } catch (_) { return fallback; } };
   const px = n => Number.isFinite(n) ? `${Math.round(n * 100) / 100} px` : 'unavailable';
 
