@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Display Diagnostics Toolkit</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eef8;background:#101a29}
+*{box-sizing:border-box}body{margin:0;padding:clamp(14px,3vw,32px)}main{max-width:1100px;margin:auto}
+h1{margin:0 0 6px;font-size:clamp(1.6rem,4vw,2.4rem)}h2{font-size:1.05rem;margin:0 0 12px}
+.sub,.note{color:#aebdd0}.sub{margin:0 0 22px}.note{font-size:.9rem;line-height:1.5}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:1px solid #40536c;background:#24364d;color:#fff;border-radius:10px;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer}
+button:hover,button:focus-visible{background:#304965;outline:2px solid #8bbcff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:#1b2b40;border:1px solid #354b65;border-radius:14px;padding:16px;min-width:0}
+.rows{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:8px 12px;font-size:.92rem}
+.key,.value{min-width:0;overflow-wrap:anywhere;word-break:normal}.key{color:#aebdd0;white-space:nowrap}.value{font-variant-numeric:tabular-nums}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1420;border-radius:9px;padding:12px;max-height:360px;overflow:auto}
+.status{padding:10px 12px;background:#132238;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
+.wide{grid-column:1/-1}#targetPreview{min-height:90px;border:2px dashed #66809e;border-radius:10px;display:grid;place-items:center;text-align:center;color:#aebdd0;padding:10px}
+input{flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #40536c;background:#0c1420;color:#fff;font:inherit}
+.refresh-setting{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex:0 0 auto;width:auto;max-width:100%;min-width:0;padding:10px 12px;background:#132238;border:1px solid #354b65;border-radius:10px;color:#e8eef8;font-size:.95rem;white-space:normal}.refresh-setting span{font-weight:650}.refresh-setting select{min-width:100px;max-width:100%;padding:9px;border:1px solid #66809e;border-radius:8px;background:#0c1420;color:#fff;font:inherit}.hidden{display:none!important}.report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.report-section{background:#132238;border:1px solid #354b65;border-radius:10px;padding:14px;min-width:0}
+.report-section h3{margin:0 0 10px;font-size:1rem}.report-section dl{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:7px 10px;margin:0;font-size:.92rem}
+.report-section dt,.report-section dd{min-width:0;overflow-wrap:anywhere;word-break:normal}.report-section dt{color:#aebdd0;white-space:nowrap}.report-section dd{margin:0}
+#viewer{border:2px solid #66809e}.viewer-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:900px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.rows,.report-section dl{grid-template-columns:minmax(0,1fr);gap:3px}.key,.report-section dt{white-space:normal}.value,.report-section dd{margin-bottom:7px}}
+</style>
+</head>
+<body><main>
+<h1>Display Diagnostics</h1>
+<p class="sub">A portable, local-only toolkit for investigating viewport, orientation, layout and browser behaviour.</p>
+<div class="status" id="status" role="status" aria-live="polite">Collecting browser measurements…</div>
+<div id="dashboard">
+<div class="toolbar">
+<label class="refresh-setting" for="refreshInterval"><span>Automatic refresh interval</span><select id="refreshInterval" aria-label="Dashboard automatic refresh interval"><option value="1">1</option><option value="2" selected>2</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="30">30</option><option value="60">60</option><option value="0">Off</option></select></label><button id="refresh">Refresh measurements</button><button id="copy">Copy diagnostic report</button>
+<button id="download">Download JSON report</button><button id="save">Save report as…</button>
+<button id="view">View readable report</button><button id="fullscreen">Toggle test full screen</button>
+</div>
+<div class="grid">
+<section class="card"><h2>Viewport</h2><div class="rows" id="viewport"></div></section>
+<section class="card"><h2>Screen & orientation</h2><div class="rows" id="screen"></div></section>
+<section class="card"><h2>Input & device hints</h2><div class="rows" id="input"></div></section>
+<section class="card"><h2>Browser & page</h2><div class="rows" id="browser"></div></section>
+<section class="card wide"><h2>Browser capabilities</h2><div class="rows" id="capabilities"></div></section>
+<section class="card wide"><h2>Layout inspection</h2><p class="note">Enter a CSS selector to inspect an element on the page. Try <code>main</code> or <code>.card</code>.</p>
+<div class="toolbar"><input id="selector" value="main" aria-label="CSS selector"><button id="inspect">Inspect selector</button></div>
+<div id="targetPreview">No element inspected yet.</div><div class="rows" id="layout" style="margin-top:12px"></div></section>
+<section class="card wide"><h2>Media-query checks</h2><div class="rows" id="media"></div></section>
+<section class="card wide"><h2>Diagnostic report (JSON)</h2><pre id="report">Waiting for measurements…</pre><p class="note">Reports are generated locally in this browser. Nothing is uploaded or transmitted.</p></section>
+</div>
+</div>
+<section id="viewer" class="card hidden" aria-labelledby="viewerTitle">
+<div class="viewer-head"><div><h2 id="viewerTitle">Readable diagnostic report</h2><p class="note" id="viewerMeta"></p></div>
+<div class="toolbar"><label class="refresh-setting" for="viewerRefreshInterval"><span>Automatic refresh interval</span><select id="viewerRefreshInterval" aria-label="Report automatic refresh interval"><option value="1">1</option><option value="2" selected>2</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="30">30</option><option value="60">60</option><option value="0">Off</option></select></label><button id="viewerBack">Back to diagnostics</button><button id="viewerRefresh">Refresh report</button><button id="viewerCopy">Copy JSON</button><button id="viewerDownload">Download JSON</button></div></div>
+<div id="readableReport" class="report-grid"></div>
+<details style="margin-top:14px"><summary>Show raw JSON</summary><pre id="viewerRaw"></pre></details>
+</section>
+</main>
+<script src="embed/display-diagnostics.js"></script>
+<script>
+'use strict';
+const diag=DisplayDiagnostics.mount({autoStart:false});
+const $=id=>document.getElementById(id);
+let latestReport=null, layoutReport=null;
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function rows(id,obj){$(id).innerHTML=Object.entries(obj||{}).map(([k,v])=>`<span class="key">${escapeHtml(k)}</span><span class="value">${escapeHtml(v===null?'null':typeof v==='object'?JSON.stringify(v):String(v))}</span>`).join('')}
+function setStatus(message){$('status').textContent=message}
+function applyCapabilityVisibility(){
+ const caps=diag.collect().capabilities||{};
+ const canCopy=!!(caps.clipboardWrite||caps.clipboardFallback);
+ const canDownload=!!caps.blobDownload;
+ ['copy','viewerCopy'].forEach(id=>$(id).classList.toggle('hidden',!canCopy));
+ ['download','viewerDownload'].forEach(id=>$(id).classList.toggle('hidden',!canDownload));
+}
+function currentReport(){const r=diag.collect();if(layoutReport)r.layoutInspection=layoutReport;return r}
+function updateLayoutSnapshot(){const selector=$('selector').value;try{const el=document.querySelector(selector);if(el){layoutReport={selector,...diag.inspectElement(el)};$('targetPreview').textContent=`Matched ${selector}: ${el.tagName.toLowerCase()}${el.id?'#'+el.id:''}${el.classList.length?'.'+[...el.classList].join('.'):''}`;rows('layout',layoutReport)}else{layoutReport=null;$('targetPreview').textContent=`No element matches: ${selector}`;$('layout').innerHTML=''}}catch(e){layoutReport=null;$('targetPreview').textContent=`Invalid selector: ${e.message}`;$('layout').innerHTML=''}}
+function refresh(){const r=diag.collect();rows('viewport',r.viewport);rows('screen',r.screen);rows('input',r.input);rows('browser',r.browser);rows('media',r.mediaQueries);rows('capabilities',r.capabilities);updateLayoutSnapshot();latestReport=currentReport();$('report').textContent=JSON.stringify(latestReport,null,2);setStatus(`Updated ${new Date(r.timestamp).toLocaleTimeString()} · ${r.viewport.innerWidth} × ${r.viewport.innerHeight} CSS px · ${r.screen.orientationType}`);if(!$('viewer').classList.contains('hidden'))renderReadableReport()}
+function inspect(){updateLayoutSnapshot();refresh()}
+function reportText(){latestReport=currentReport();return JSON.stringify(latestReport,null,2)}
+function reportBlob(){return new Blob([reportText()],{type:'application/json;charset=utf-8'})}
+async function copyReport(){const text=reportText();try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){await navigator.clipboard.writeText(text);setStatus('Diagnostic report copied to clipboard.');return true}}catch(e){/* Continue to compatibility fallback. */}
+ try{const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';area.style.left='-9999px';document.body.appendChild(area);area.focus();area.select();area.setSelectionRange(0,area.value.length);const ok=document.execCommand&&document.execCommand('copy');area.remove();if(ok){setStatus('Diagnostic report copied using browser compatibility mode.');return true}}catch(e){/* Report fallback below. */}
+ setStatus('Clipboard copying is unavailable in this browser. Use View readable report or a report file option.');return false}
+function downloadReport(){try{const url=URL.createObjectURL(reportBlob());const a=document.createElement('a');a.href=url;a.download=`display-diagnostics-${Date.now()}.json`;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus('Download requested. Check your browser downloads.');return true}catch(e){setStatus(`Download unavailable: ${e.message}`);return false}}
+async function saveReport(){if(typeof window.showSaveFilePicker==='function'){try{const handle=await window.showSaveFilePicker({suggestedName:`display-diagnostics-${Date.now()}.json`,types:[{description:'JSON report',accept:{'application/json':['.json']}}]});const writable=await handle.createWritable();await writable.write(reportBlob());await writable.close();setStatus('Diagnostic report saved to the selected location.');return}catch(e){if(e.name==='AbortError'){setStatus('Save cancelled.');return}setStatus(`Direct file saving failed (${e.message}). Trying browser download instead.`)}}downloadReport()}
+function renderReadableReport(){const scrollY=window.scrollY;const sections=['viewport','screen','input','browser','capabilities','mediaQueries','layoutInspection'];$('readableReport').innerHTML=sections.filter(k=>latestReport[k]).map(k=>`<section class="report-section"><h3>${escapeHtml(k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase()))}</h3><dl>${Object.entries(latestReport[k]).map(([a,b])=>`<dt>${escapeHtml(a)}</dt><dd>${escapeHtml(typeof b==='object'?JSON.stringify(b):String(b))}</dd>`).join('')}</dl></section>`).join('');$('viewerMeta').textContent=`Updated ${new Date(latestReport.timestamp).toLocaleTimeString()} · Captured ${new Date(latestReport.timestamp).toLocaleString()} · Toolkit ${latestReport.toolkitVersion}`;$('viewerRaw').textContent=JSON.stringify(latestReport,null,2);window.scrollTo(0,scrollY)}
+function showReadableReport(){latestReport=currentReport();$('dashboard').classList.add('hidden');$('viewer').classList.remove('hidden');renderReadableReport();$('viewerTitle').focus?.();setStatus('Readable report opened.')}
+function backToDashboard(){$('viewer').classList.add('hidden');$('dashboard').classList.remove('hidden');setStatus('Returned to diagnostics.')}
+let refreshTimer=null;
+function selectedRefreshSeconds(){return Number($('refreshInterval').value)}
+function scheduleRefresh(){if(refreshTimer!==null)clearInterval(refreshTimer);refreshTimer=null;const seconds=selectedRefreshSeconds();if(seconds>0)refreshTimer=setInterval(refresh,seconds*1000)}
+function setRefreshInterval(value){$('refreshInterval').value=String(value);$('viewerRefreshInterval').value=String(value);scheduleRefresh();setStatus(value==='0'?'Automatic refresh disabled.':`Automatic refresh set to every ${value} seconds.`)}
+$('refresh').onclick=refresh;$('inspect').onclick=inspect;$('copy').onclick=copyReport;$('viewerCopy').onclick=copyReport;$('download').onclick=downloadReport;$('viewerDownload').onclick=downloadReport;$('save').onclick=saveReport;$('view').onclick=showReadableReport;$('viewerBack').onclick=backToDashboard;$('viewerRefresh').onclick=refresh;$('refreshInterval').onchange=e=>setRefreshInterval(e.target.value);$('viewerRefreshInterval').onchange=e=>setRefreshInterval(e.target.value);
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else setStatus('Fullscreen is not supported by this browser.')}catch(e){setStatus(`Fullscreen request failed: ${e.message}`)}};
+applyCapabilityVisibility();refresh();inspect();scheduleRefresh();window.addEventListener('resize',refresh);window.addEventListener('orientationchange',()=>setTimeout(refresh,250));document.addEventListener('fullscreenchange',refresh);
+</script></body></html>

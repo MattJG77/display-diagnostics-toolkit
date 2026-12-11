@@ -31,6 +31,24 @@ The toolkit is static client-side HTML and JavaScript. It requires no PHP, Java,
 - **View readable report** works locally in the page and is the fallback for devices where copying or downloading is unavailable. It includes a raw JSON view.
 - The toolkit never uploads or transmits reports. There is no server-side report storage in this release.
 
+## Install on an Apache web server
+
+The included `install.sh` script publishes the standalone application under `/var/www/html/diagnostics/` by default. It requires an existing Apache document root and root privileges; it does not install Apache or any other software.
+
+From the extracted project directory, run:
+
+```bash
+sudo ./install.sh
+```
+
+Then open `http://your-server/diagnostics/`. To use a different Apache document root or installation directory, set `WEB_ROOT` and/or `INSTALL_DIR`, for example:
+
+```bash
+sudo WEB_ROOT=/var/www/html INSTALL_DIR=/var/www/html/tools/display-diagnostics ./install.sh
+```
+
+The installer copies only the standalone page and its JavaScript module. It does not change Apache configuration, restart services, modify other websites, or install dependencies. Re-running it updates those two application files.
+
 ## Embed in another web page
 
 Copy `embed/display-diagnostics.js` into the target application's static assets and include it:
@@ -67,7 +85,3 @@ The toolkit is local-only. It makes no network requests, uses no analytics and s
 ## Versioning
 
 The toolkit follows Semantic Versioning (SemVer) 2.0.0. The authoritative release version is recorded in `VERSION` and is kept in sync with the JavaScript diagnostics engine. Development builds may use SemVer prerelease identifiers.
-
-## Acknowledgements
-
-Display Diagnostics Toolkit was developed collaboratively with the assistance of OpenAI's ChatGPT. ChatGPT supported the project's planning, architecture, JavaScript development, troubleshooting, testing and documentation throughout its development. The project was shaped through an iterative collaboration, with design decisions, requirements and final acceptance remaining under the direction of the project owner.
