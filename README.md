@@ -1,6 +1,6 @@
 # Display Diagnostics Toolkit
 
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Purpose:** A reusable, standalone and embeddable browser diagnostic tool for investigating display/layout problems across PCs, phones, tablets, smart-TV browsers and kiosk displays.
 
 ## What it measures
@@ -12,14 +12,17 @@
 - Browser language, platform, vendor, online state, visibility and page URL.
 - Fullscreen and service-worker controller state.
 - Browser capabilities relevant to secure contexts, clipboard, file saving, downloads and fullscreen.
-- Computed CSS and bounding-box details for a selected element.
+- Computed CSS and bounding-box details for selected elements.
+- CSS selector matching with a count of all matching elements and a selector-driven picker to inspect each match individually.
+- Temporary visual highlighting of the selected element, with a clear control and automatic repositioning during scrolling and resizing.
 
 ## Standalone use
 
 1. Extract the ZIP anywhere, or publish the folder on a static web server.
 2. Open `standalone/index.html`. No server-side runtime is required.
 3. Refresh measurements, rotate or resize the device, and inspect elements using CSS selectors.
-4. Use **Copy diagnostic report**, **Download JSON report**, **Save report as…**, or **View readable report**.
+4. Select a matching element to highlight it temporarily on the page; use **Clear page highlight** to remove the outline.
+5. Use **Copy diagnostic report**, **Download JSON report**, **Save report as…**, or **View readable report**.
 
 The toolkit is static client-side HTML and JavaScript. It requires no PHP, Java, Node.js, database, external library, account, subscription or internet connection.
 
@@ -93,7 +96,7 @@ const diagnostics = DisplayDiagnostics.mount({
 diagnostics.stop();
 ```
 
-`inspectElement()` accepts a DOM element or CSS selector and throws a clear error if no valid element is supplied. `getCapabilities()` reports browser feature availability.
+`inspectElement()` accepts a DOM element or CSS selector and throws a clear error if no valid element is supplied. `inspectElements()` accepts a CSS selector and returns details for every matching element, including its position in the match set. `getCapabilities()` reports browser feature availability.
 
 ## Privacy
 

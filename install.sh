@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Display Diagnostics Toolkit v1.1.0 installer
+# Display Diagnostics Toolkit v1.2.0 installer
 # Publishes the standalone page and shared embeddable library to Apache.
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 - 2026-12-11
+
+- Added a temporary visual highlight for the selected CSS-matched element, including an identity label and a clear-highlight control.
+- Kept highlighting outside the page layout using a fixed, pointer-transparent overlay; it tracks scrolling and resizing and hides when the element is outside the viewport.
+- Improved selector match labels to include element tag, ID and classes.
+
+- Improved the CSS selector inspector to find all matching elements, report the match count, and let users inspect each match individually.
+- Added clearer feedback for empty, unmatched and invalid selectors.
+- Added the `inspectElements()` JavaScript API while preserving the existing `inspectElement()` API.
+- Added a standalone dashboard footer displaying the active Toolkit version.
+- Updated project documentation and version identifiers.
+
 ## 1.1.0 - 2026-12-11
 
 - Added a shared home-server deployment model: one installation serves the standalone diagnostics page and embeddable JavaScript library to multiple applications.

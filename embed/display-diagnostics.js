@@ -1,9 +1,9 @@
-/* Display Diagnostics Toolkit v1.1.0
+/* Display Diagnostics Toolkit v1.2.0
  * Local-only browser diagnostics. No network requests, analytics, or dependencies.
  */
 (function (root) {
   'use strict';
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const safe = (fn, fallback = 'unavailable') => { try { const v = fn(); return v == null ? fallback : v; } catch (_) { return fallback; } };
   const px = n => Number.isFinite(n) ? `${Math.round(n * 100) / 100} px` : 'unavailable';
 
@@ -78,8 +78,12 @@
   }
 
   function inspectElement(element) {
-    if (typeof element === 'string') element = document.querySelector(element);
-    if (!element || !element.getBoundingClientRect) throw new Error('A valid DOM element or CSS selector is required.');
+    if (typeof element === 'string') {
+      const selector = element.trim();
+      if (!selector) throw new Error('Enter a CSS selector, such as .card or #main.');
+      element = document.querySelector(selector);
+    }
+    if (!element || !element.getBoundingClientRect) throw new Error('No matching element was found. Check the selector and try again.');
     const rect = element.getBoundingClientRect();
     const css = getComputedStyle(element);
     return {
@@ -94,8 +98,14 @@
     };
   }
 
+  function inspectElements(selector) {
+    if (typeof selector !== 'string' || !selector.trim()) throw new Error('Enter a CSS selector, such as .card or #main.');
+    const matches = document.querySelectorAll(selector.trim());
+    return Array.from(matches, (element, index) => ({ index: index + 1, total: matches.length, ...inspectElement(element) }));
+  }
+
   function mount(options = {}) {
-    const api = { version: VERSION, collect, inspectElement, getCapabilities, refresh: collect };
+    const api = { version: VERSION, collect, inspectElement, inspectElements, getCapabilities, refresh: collect };
     if (options.autoStart !== false) {
       const interval = Math.max(500, Number(options.interval) || 2000);
       api.stop = () => {
@@ -112,5 +122,5 @@
     }
     return api;
   }
-  root.DisplayDiagnostics = { version: VERSION, collect, inspectElement, getCapabilities, mount };
+  root.DisplayDiagnostics = { version: VERSION, collect, inspectElement, inspectElements, getCapabilities, mount };
 })(typeof window !== 'undefined' ? window : globalThis);
