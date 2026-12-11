@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 - 2026-12-11
+
+- Added a shared home-server deployment model: one installation serves the standalone diagnostics page and embeddable JavaScript library to multiple applications.
+- Updated the Apache installer to publish the library at `/diagnostics/embed/display-diagnostics.js` and record the installed version.
+- Kept the source-tree standalone page usable directly while rewriting its library path in the deployed copy.
+- Documented application integration without duplicated toolkit files.
+
+
 ## 1.0.0 - 2026-12-11
 
 First stable public release. The toolkit provides standalone and embeddable browser diagnostics, local report generation, capability-aware reporting controls, configurable automatic refresh, and responsive dashboard/report layouts. No server-side runtime or external dependencies are required.

@@ -1,9 +1,11 @@
 # Testing and release checklist
 
-## Automated/static checks performed for v1.0.0
+## Automated/static checks to perform for v1.1.0
 
 - [x] `VERSION`, README and JavaScript engine version identifiers all read `1.0.0`.
-- [x] Standalone page references the bundled JavaScript module using a relative path (`../embed/display-diagnostics.js`).
+- [ ] Source standalone page references `../embed/display-diagnostics.js`, allowing direct use from the repository tree.
+- [ ] Installer rewrites the deployed page reference to `embed/display-diagnostics.js`.
+- [ ] Installer publishes `VERSION` with the shared library.
 - [x] No external script, stylesheet, library, analytics, or server-side endpoint is referenced.
 - [x] JavaScript syntax checked with Node.js.
 - [x] ZIP archive integrity checked.
@@ -23,6 +25,14 @@ The project owner tested the development release on: desktop Chrome, a mobile br
 - [x] Copy controls are shown or hidden according to detected clipboard/fallback capability.
 
 Clipboard and file-saving behaviour remain browser- and security-context-dependent. The toolkit cannot override browser permission or device policy restrictions.
+
+## Shared-server installation checks
+
+1. Run `sudo ./install.sh` on a test Apache host.
+2. Confirm `/diagnostics/` loads and `/diagnostics/embed/display-diagnostics.js` returns HTTP 200.
+3. Confirm `/diagnostics/VERSION` contains the release version.
+4. From an application page at a different URL depth (for example `/bingo/display.html`), load `/diagnostics/embed/display-diagnostics.js` and verify `DisplayDiagnostics.mount()` and `inspectElement()` work.
+5. Re-run the installer and confirm it updates only files under the diagnostics installation directory.
 
 ## Suggested checks when making future changes
 
