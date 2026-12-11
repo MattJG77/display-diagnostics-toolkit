@@ -1,6 +1,6 @@
 # Display Diagnostics Toolkit
 
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Purpose:** A reusable, standalone and embeddable browser diagnostic tool for investigating display/layout problems across PCs, phones, tablets, smart-TV browsers and kiosk displays.
 
 ## What it measures
@@ -33,7 +33,7 @@ The toolkit is static client-side HTML and JavaScript. It requires no PHP, Java,
 
 ## Install on an Apache web server
 
-The included `install.sh` script publishes the standalone application under `/var/www/html/diagnostics/` by default. It requires an existing Apache document root and root privileges; it does not install Apache or any other software.
+The included `install.sh` script publishes the standalone application and shared embeddable JavaScript library under `/var/www/html/diagnostics/` by default. It requires an existing Apache document root and root privileges; it does not install Apache or any other software.
 
 From the extracted project directory, run:
 
@@ -47,7 +47,24 @@ Then open `http://your-server/diagnostics/`. To use a different Apache document 
 sudo WEB_ROOT=/var/www/html INSTALL_DIR=/var/www/html/tools/display-diagnostics ./install.sh
 ```
 
-The installer copies only the standalone page and its JavaScript module. It does not change Apache configuration, restart services, modify other websites, or install dependencies. Re-running it updates those two application files.
+The installer publishes the standalone page, the shared JavaScript module at `/diagnostics/embed/display-diagnostics.js`, and a `VERSION` file. It does not change Apache configuration, restart services, modify other websites, or install dependencies. Re-running it updates the toolkit files in the diagnostics directory only.
+
+## Use the shared server installation
+
+After installing the toolkit on the home server, applications hosted on that server can load the shared library directly. They do not need to bundle or install another copy:
+
+```html
+<script src="/diagnostics/embed/display-diagnostics.js"></script>
+<script>
+  const diagnostics = DisplayDiagnostics.mount({ autoStart: false });
+  console.log(diagnostics.collect());
+  console.log(diagnostics.inspectElement('.display-board-panel'));
+</script>
+```
+
+The root-relative URL works from application pages at different path depths, such as `/bingo/display.html`. Keep this shared installation separate from application deployments. Updating the toolkit updates the library used by every application that references it, so test updates before deploying them.
+
+Applications that need a diagnostics overlay or application-specific element measurements should keep that small integration code in their own files and use the shared library as the common measurement engine.
 
 ## Embed in another web page
 
