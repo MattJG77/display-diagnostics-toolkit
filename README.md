@@ -85,3 +85,7 @@ The toolkit is local-only. It makes no network requests, uses no analytics and s
 ## Versioning
 
 The toolkit follows Semantic Versioning (SemVer) 2.0.0. The authoritative release version is recorded in `VERSION` and is kept in sync with the JavaScript diagnostics engine. Development builds may use SemVer prerelease identifiers.
+
+## Acknowledgements
+
+Display Diagnostics Toolkit was developed collaboratively with the assistance of OpenAI's ChatGPT. ChatGPT supported the project's planning, architecture, JavaScript development, troubleshooting, testing and documentation throughout its development. The project was shaped through an iterative collaboration, with design decisions, requirements and final acceptance remaining under the direction of the project owner.
